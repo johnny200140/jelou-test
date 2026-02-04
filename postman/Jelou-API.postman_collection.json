@@ -1,0 +1,167 @@
+{
+	"info": {
+		"_postman_id": "d75203e7-0088-465b-8d37-050ca63e99bb",
+		"name": "Jelou-API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "15406861"
+	},
+	"item": [
+		{
+			"name": "customers",
+			"item": [
+				{
+					"name": "list",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{customers.endpoint}}/customers",
+							"host": [
+								"{{customers.endpoint}}"
+							],
+							"path": [
+								"customers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get-by-id",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{customers.endpoint}}/internal/customers/1",
+							"host": [
+								"{{customers.endpoint}}"
+							],
+							"path": [
+								"internal",
+								"customers",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "orders",
+			"item": [
+				{
+					"name": "list",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{orders.endpoint}}/orders",
+							"host": [
+								"{{orders.endpoint}}"
+							],
+							"path": [
+								"orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "cancel",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{orders.endpoint}}/orders/1/cancel",
+							"host": [
+								"{{orders.endpoint}}"
+							],
+							"path": [
+								"orders",
+								"1",
+								"cancel"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "products",
+			"item": [
+				{
+					"name": "list",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{orders.endpoint}}/products?cursor=0",
+							"host": [
+								"{{orders.endpoint}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "cursor",
+									"value": "0"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "create-and-confirm-order",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customer_id\": 1,\n  \"items\": [\n    { \"product_id\": 1, \"qty\": 2 }\n  ],\n  \"idempotency_key\": \"unique-key-001\",\n  \"correlation_id\": \"req-abc-123\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{lambda.endpoint}}/orchestrator/create-and-confirm-order",
+					"host": [
+						"{{lambda.endpoint}}"
+					],
+					"path": [
+						"orchestrator",
+						"create-and-confirm-order"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

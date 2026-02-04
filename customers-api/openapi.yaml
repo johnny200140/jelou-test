@@ -1,0 +1,87 @@
+openapi: 3.0.0
+info:
+  title: Customers API
+  description: Microservicio para la gestión de clientes con soporte para Soft-delete y seguridad interna.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3001
+    description: Servidor local (Docker)
+
+paths:
+  /customers:
+    post:
+      summary: Crear un nuevo cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: { type: string, example: "John Doe" }
+                email: { type: string, example: "john@example.com" }
+                phone: { type: string, example: "+593999999" }
+      responses:
+        '201': { description: Cliente creado }
+        '409': { description: Email ya existe }
+
+    get:
+      summary: Listar clientes (Búsqueda + Paginación Offset)
+      parameters:
+        - name: search
+          in: query
+          description: Filtro por nombre o email
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200':
+          description: Lista de clientes activos
+
+  /customers/{id}:
+    put:
+      summary: Actualizar cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Actualizado }
+    
+    delete:
+      summary: Eliminar cliente (Soft-delete)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Marcado como eliminado }
+
+  /internal/customers/{id}:
+    get:
+      summary: Detalle interno para microservicios
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Datos del cliente }
+        '401': { description: Token inválido }
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

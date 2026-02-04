@@ -1,0 +1,13 @@
+**/node_modules/
+**/.env
+
+**/.serverless/
+
+#Archivos del sistema
+.DS_Store
+
+# Volúmenes de Docker
+**/db/data/
+
+# Ignorar el archivo real de ngrok con el token
+ngrok.yml

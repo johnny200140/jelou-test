@@ -1,0 +1,10 @@
+version: "2"
+
+authtoken: TU_TOKEN_AQUI_SIN_COMILLAS
+tunnels:
+  customers:
+    proto: http
+    addr: 3001
+  orders:
+    proto: http
+    addr: 3002

@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  mysqldb:
+    image: mysql:8.0
+    container_name: ecommerce_db_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: ecommerce_db
+      MYSQL_ROOT_PASSWORD: root_password
+      TZ: America/Guayaquil
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql
+    networks:
+      - app-network
+
+  customers-api:
+    build: ./customers-api
+    container_name: customers_api
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: mysqldb
+      DB_USER: root
+      DB_PASSWORD: root_password
+      DB_NAME: ecommerce_db
+      TZ: America/Guayaquil
+    depends_on:
+      - mysqldb
+    networks:
+      - app-network
+
+  orders-api:
+    build: ./orders-api
+    container_name: orders_api
+    ports:
+      - "3002:3002"
+    environment:
+      DB_HOST: mysqldb
+      DB_USER: root
+      DB_PASSWORD: root_password
+      DB_NAME: ecommerce_db
+      CUSTOMERS_API_URL: "http://customers-api:3001"
+      TZ: America/Guayaquil
+    depends_on:
+      - mysqldb
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

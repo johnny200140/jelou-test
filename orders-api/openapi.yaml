@@ -1,0 +1,149 @@
+openapi: 3.0.0
+info:
+  title: Orders & Inventory API
+  description: Microservicio para la gestión de productos, stock y procesamiento de órdenes con idempotencia.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3002
+    description: Servidor local (Docker)
+
+paths:
+  /products:
+    post:
+      summary: Crear un nuevo producto
+      tags: [Products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sku, name, price_cents]
+              properties:
+                sku: { type: string, example: "LAP-DEL-001" }
+                name: { type: string, example: "Laptop Dell XPS" }
+                price_cents: { type: integer, example: 120000 }
+                stock: { type: integer, example: 10 }
+      responses:
+        '201': { description: Producto creado }
+        '409': { description: SKU duplicado }
+
+    get:
+      summary: Listar productos (Búsqueda + Paginación por Cursor)
+      tags: [Products]
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: cursor
+          in: query
+          description: ID del último producto visto
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        '200': { description: Lista de productos }
+
+  /products/{id}:
+    get:
+      summary: Detalle del producto
+      tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Datos del producto }
+    
+    patch:
+      summary: Actualización parcial (Precio/Stock)
+      tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                price_cents: { type: integer }
+                stock: { type: integer }
+      responses:
+        '200': { description: Producto actualizado }
+
+  /orders:
+    post:
+      summary: Crear una nueva orden (Valida stock y cliente)
+      tags: [Orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id, items]
+              properties:
+                customer_id: { type: integer }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      product_id: { type: integer }
+                      qty: { type: integer }
+      responses:
+        '201': { description: Orden creada }
+        '400': { description: Stock insuficiente o cliente no válido }
+
+    get:
+      summary: Listar órdenes con filtros
+      tags: [Orders]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [CREATED, CONFIRMED, CANCELED] }
+        - name: from
+          in: query
+          description: Fecha inicio (YYYY-MM-DD)
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Fecha fin (YYYY-MM-DD)
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Lista de órdenes }
+
+  /orders/{id}/confirm:
+    post:
+      summary: Confirmar orden (Idempotente)
+      tags: [Orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Orden confirmada o resultado repetido }
+
+  /orders/{id}/cancel:
+    post:
+      summary: Cancelar orden (Regla de 10 min)
+      tags: [Orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Orden cancelada y stock restaurado }
+        '400': { description: Tiempo de cancelación excedido }
